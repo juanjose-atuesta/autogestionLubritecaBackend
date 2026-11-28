@@ -90,7 +90,7 @@ const histrialLististCustomersContacted = (req, res) => {
 
 const editHistorialDBCustomer = (req, res) => {
   const id = req.params.id;
-  const { name, telephone, plate, service, entryDate, nextContact, mileage } = req.body;
+  const { name, telephone, plate, service, entryDate, nextContact, mileage, numOrden } = req.body;
 
   if (!id) {
     return res.status(400).send({
@@ -100,6 +100,7 @@ const editHistorialDBCustomer = (req, res) => {
   }
 
   const camposActualizar = { name, telephone, plate, service, entryDate, nextContact, mileage };
+  if (numOrden !== undefined) camposActualizar.numOrden = numOrden;
 
   HistorialDB.findOneAndUpdate(
     { id: id },
