@@ -151,6 +151,7 @@ function leerFilas(ws, col) {
 
     const correo = texto(row.getCell(col.correo).value);
     const numeroAlerta = entero(row.getCell(col.numeroAlerta).value);
+    const numOrden = numeroAlerta !== undefined ? String(numeroAlerta) : '0000';
     const meses = numero(row.getCell(col.tiempo).value);
 
     filas.push({
@@ -161,7 +162,7 @@ function leerFilas(ws, col) {
       entryDate,
       email: correo.includes('@') ? correo : '',
       idAlerta: numeroAlerta !== undefined ? String(numeroAlerta) : `${cedula}-${placa}`,
-      numOrden: numeroAlerta !== undefined ? numeroAlerta : 0,
+      numOrden,
       nextContact: sumarMeses(entryDate, meses),
       mileage: kilometraje(row.getCell(col.kilometraje).value)
     });
