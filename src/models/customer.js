@@ -51,6 +51,14 @@ const CustomerSchema = new Schema({
     type: String,
     default: Date.now
   },
+  numOrden: {
+    type: Number,
+    default: 0,
+    validate: {
+      validator: Number.isInteger,
+      message: 'numOrden debe ser un número entero'
+    }
+  },
   reservationConcluded: {
     type: Boolean,
     default: false

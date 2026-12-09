@@ -11,8 +11,9 @@ const { notificar } = require('../../utils/sse');
 // Identifica el usuario de req.params.id + req.body.telephone (o ?telephone=).
 // Deja el documento en req.usuario o responde con el detalle de duplicados.
 async function identificarUsuario(req, res, next) {
-  const telephone = req.body?.telephone ?? req.query?.telephone ?? '';
-  const { usuario, error } = await localizarUsuarioUnico(req.params.id, telephone);
+  const cedula = String(req.query?.id ?? req.params.id ?? '').trim();
+  const telephone = String(req.query?.telephone ?? req.body?.telephone ?? '').trim();
+  const { usuario, error } = await localizarUsuarioUnico(cedula, telephone);
   if (error) {
     return res.status(error.codigo).send({ status: "error", ...error });
   }
@@ -302,7 +303,7 @@ const editUser = async (req, res) => {
     const usuario = req.usuario;
 
     // La cédula es el identificador principal: si viene "idNew" se actualiza "id"
-    const cedulaNueva = String(req.body.id ?? idNew ?? '').trim();
+    const cedulaNueva = String(idNew ?? req.body.cedulaNew ?? '').trim();
     const camposActualizar = { name, registrationDay, telephone, email };
     if (cedulaNueva && cedulaNueva !== String(usuario.id || '').trim()) {
       const duplicados = await buscarDuplicadosAlta({

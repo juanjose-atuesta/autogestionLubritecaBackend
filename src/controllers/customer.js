@@ -4,9 +4,34 @@ const Customer = require("../models/customer");
 const { notificar } = require('../../utils/sse');
 //Creamos los metodos
 
+const enteroDeQuery = (valor) => {
+  if (valor === undefined || String(valor).trim() === '') return undefined;
+  const numero = Number(valor);
+  return Number.isInteger(numero) ? numero : null;
+};
 
 const getCustomers = (req, res) => {
-  Customer.find()
+  const numOrden = enteroDeQuery(req.query.numOrden);
+  const numOrdenMin = enteroDeQuery(req.query.numOrdenMin);
+  const numOrdenMax = enteroDeQuery(req.query.numOrdenMax);
+
+  if ([numOrden, numOrdenMin, numOrdenMax].some(v => v === null)) {
+    return res.status(400).send({
+      status: "error",
+      message: "numOrden debe ser un número entero"
+    });
+  }
+
+  const filtro = {};
+  if (numOrden !== undefined) {
+    filtro.numOrden = numOrden;
+  } else if (numOrdenMin !== undefined || numOrdenMax !== undefined) {
+    filtro.numOrden = {};
+    if (numOrdenMin !== undefined) filtro.numOrden.$gte = numOrdenMin;
+    if (numOrdenMax !== undefined) filtro.numOrden.$lte = numOrdenMax;
+  }
+
+  Customer.find(filtro)
     .then(customers => {
       if (!customers) return res.status(404).send({
         status: "error",
@@ -117,7 +142,7 @@ const listCustomersContacted = (req, res) => {
 
 const editCustomer = (req, res) => {
   const id = req.params.id;
-  const { name, telephone, plate, service, entryDate, nextContact, mileage } = req.body;
+  const { name, telephone, plate, service, entryDate, nextContact, mileage, numOrden } = req.body;
 
   if (!id) {
     return res.status(400).send({
@@ -127,6 +152,7 @@ const editCustomer = (req, res) => {
   }
 
   const camposActualizar = { name, telephone, plate, service, entryDate, nextContact, mileage };
+  if (numOrden !== undefined) camposActualizar.numOrden = numOrden;
 
   Customer.findOneAndUpdate(
     { id: id },
